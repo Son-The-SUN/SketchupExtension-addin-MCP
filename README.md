@@ -15,6 +15,13 @@ Trợ lý AI  <-- MCP qua stdio -->  Cầu nối Python  <-- 127.0.0.1:9877 --> 
 
 ## Cài đặt trên Windows
 
+### Bắt đầu từ tệp ZIP
+
+1. Tải tệp `SketchupExtension-addin-MCP-vX.Y.Z.zip` trong mục **Assets** của bản phát hành, rồi giải nén. Bản ZIP có mã nguồn để chỉnh sửa và hai tệp RBZ dựng sẵn trong `dist/`. Bạn có thể dùng tệp **Code → Download ZIP** của GitHub nếu chỉ cần mã nguồn.
+2. Mở thư mục giải nén chứa `README.md` và `install.bat` trong ứng dụng desktop theo hướng dẫn bên dưới. Bạn có thể bắt đầu chỉnh sửa tiện ích từ thư mục này ngay. Để kiểm thử trong SketchUp đang chạy, cài và khởi động cầu nối theo các bước tiếp theo.
+
+### Cài cầu nối MCP
+
 1. Cài [uv](https://docs.astral.sh/uv/getting-started/installation/), rồi mở một cửa sổ dòng lệnh mới tại thư mục gốc của kho mã. uv sẽ thiết lập môi trường Python.
 2. Chạy `.\install.bat` để cài cho các phiên bản SketchUp được phát hiện, hoặc chạy `.\install.bat 2026` để chỉ cài cho phiên bản 2026. Trình cài đặt sao chép cầu nối vào thư mục Plugins của SketchUp trong hồ sơ người dùng Windows và in cấu hình MCP cục bộ.
 3. Khởi động lại SketchUp. Nếu được nhắc, hãy bật **SketchUp Extension MCP** trong **Extension Manager**. Sau đó chọn **Extensions → SketchUp Extension MCP → Start Server**.
@@ -38,6 +45,8 @@ Chạy `.\install.bat` trong PowerShell và giữ lại phần JSON mà trình c
 
 #### ChatGPT Desktop
 
+Trong **ChatGPT → Work**, mở thư mục giải nén làm thư mục làm việc cục bộ. Bạn có thể bắt đầu bằng yêu cầu «Đọc `README.md` và `AGENTS.md`, rồi thêm công cụ tôi mô tả vào `user-extension/`». Việc chọn thư mục cấp quyền làm việc với tệp. Khả năng dùng MCP cục bộ trong phiên Work phụ thuộc vào chế độ chạy và cấu hình không gian làm việc. Để kết nối trực tiếp với mô hình SketchUp theo cấu hình của bộ công cụ này, dùng phiên **Codex** cục bộ như sau. [Hướng dẫn ChatGPT Work](https://learn.chatgpt.com/docs/get-started-with-work)
+
 1. Chọn **Codex** trong menu chuyển chế độ. Mở **Settings → MCP servers → Add server**.
 2. Đặt tên máy chủ là `sketchup-extension` và chọn **STDIO**. Dùng giá trị `command` từ JSON của trình cài đặt làm đường dẫn đến `uv.exe`. Nhập các đối số theo đúng thứ tự `run`, `--locked`, `--project`, đường dẫn tuyệt đối đến thư mục `mcp-extension`, rồi `sketchup-mcp2`. Giữ đường dẫn thư mục thành một đối số nếu có khoảng trắng.
 3. Lưu rồi chọn **Restart**. Mở thư mục kho mã này trong một phiên Codex với **Work in → This computer**. Gõ `/mcp` trong ô nhập để kiểm tra kết nối.
@@ -46,11 +55,11 @@ Chạy `.\install.bat` trong PowerShell và giữ lại phần JSON mà trình c
 
 #### Antigravity Desktop
 
-1. Mở **Customizations → Installed**, tìm mục **MCP Servers** và chọn **Copy Config File Path**.
-2. Mở tệp theo đường dẫn vừa sao chép. Thêm mục `sketchup-extension` từ JSON do trình cài đặt in ra vào `mcpServers` và giữ các mục khác. Nếu tệp chưa có cấu hình, dùng toàn bộ khối JSON của trình cài đặt.
-3. Lưu tệp rồi mở lại Antigravity. Kiểm tra mục `sketchup-extension` trong **MCP Servers**. Nếu mục này đã xuất hiện và cần nạp lại, chọn **⋮ → Restart**.
+1. Từ thư mục giải nén, chạy `.\install.bat -Antigravity` hoặc `.\install.bat 2026 -Antigravity` để cài cho SketchUp 2026. Trình cài đặt tự thêm cấu hình MCP vào `.agents/mcp_config.json` trong thư mục này.
+2. Trong Antigravity Desktop, chọn **New Project → Add Folder** rồi chọn thư mục giải nén chứa `README.md`. Chọn **Create**. Nếu được hỏi chế độ chạy, chọn **Local**. [Hướng dẫn tạo dự án trong Antigravity](https://antigravity.google/docs/ide-getting-started/)
+3. Mở **Customizations → Installed → MCP Servers** để kiểm tra mục `sketchup-extension`. Mở lại dự án để nạp cấu hình vừa tạo. Nếu máy chủ đã xuất hiện và cần kết nối lại, chọn **⋮ → Restart**.
 
-Trong **Antigravity IDE**, bạn có thể mở tệp cấu hình qua **MCP Store → Manage MCP Servers → View raw config**. [Hướng dẫn MCP cho Antigravity](https://antigravity.google/docs/mcp/)
+Để cấu hình thủ công, dùng **Copy Config File Path** trong **MCP Servers** và thêm mục `sketchup-extension` từ JSON của trình cài đặt vào `mcpServers`. Trong **Antigravity IDE**, mở tệp cấu hình qua **MCP Store → Manage MCP Servers → View raw config**. [Hướng dẫn MCP cho Antigravity](https://antigravity.google/docs/mcp/)
 
 Sau khi cấu hình ứng dụng, gửi yêu cầu sau để kiểm tra kết nối với mô hình đang mở:
 
@@ -95,3 +104,15 @@ Tính năng chạy mã Ruby mặc định ở trạng thái tắt. Khi cần ki�
 4. Cài `dist/my_sketchup_tools.rbz` qua **Extension Manager → Install Extension** và khởi động lại SketchUp sau mỗi lần cập nhật. Chọn vài đối tượng trong một mô hình thử nghiệm, rồi chạy **Extensions → My SketchUp Tools → Selection Summary** để kiểm tra tiện ích mẫu. Dùng `get_model_info` và `get_selection` qua MCP để kiểm tra mô hình và các đối tượng đang được chọn.
 
 Bạn có thể phân phối riêng tệp RBZ của tiện ích. Tiện ích mẫu dùng SketchUp Ruby API và chạy độc lập với cầu nối MCP.
+
+## Đóng gói bản phát hành
+
+Khi workflow đã có trên nhánh mặc định, mở **Actions → Build release → Run workflow** và nhập phiên bản, ví dụ `v0.1.0`. Workflow cũng tự chạy khi đẩy thẻ phiên bản dạng `vX.Y.Z`. Khi hoàn tất, tải gói chứa tệp ZIP và hai tệp RBZ trong phần **Artifacts** của lượt chạy. Để phát hành cho người dùng, đính kèm tệp ZIP trong **Assets** của GitHub Release.
+
+Để đóng gói trên máy, chạy lệnh sau từ bản sao có Git.
+
+```powershell
+uv run --locked --project mcp-extension python scripts/build_release.py v0.1.0
+```
+
+Tệp ZIP gồm mã nguồn, hướng dẫn, trình cài đặt và cả hai tệp RBZ. Máy người dùng vẫn dùng uv để cài môi trường Python cho cầu nối.
