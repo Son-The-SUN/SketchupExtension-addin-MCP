@@ -1,5 +1,6 @@
 param(
-    [string]$Year
+    [string]$Year,
+    [switch]$Antigravity
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,7 +43,45 @@ foreach ($version in $years) {
 }
 
 $command = @('run', '--locked', '--project', $project, 'sketchup-mcp2')
+$serverName = 'sketchup-extension'
+$serverConfig = @{ command = $uv; args = $command }
+if ($Antigravity) {
+    $configDir = Join-Path $root '.agents'
+    $configPath = Join-Path $configDir 'mcp_config.json'
+    $config = [pscustomobject]@{ mcpServers = [pscustomobject]@{} }
+    if (Test-Path -LiteralPath $configPath) {
+        $config = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($config -isnot [pscustomobject]) { throw "Expected a JSON object in $configPath" }
+        if ($null -eq $config.mcpServers) {
+            $config | Add-Member -NotePropertyName mcpServers -NotePropertyValue ([pscustomobject]@{}) -Force
+        }
+        if ($config.mcpServers -isnot [pscustomobject]) {
+            throw "Expected mcpServers to be a JSON object in $configPath"
+        }
+        # Keep settings for other servers and options such as this server's env.
+        $existing = $config.mcpServers.PSObject.Properties[$serverName]
+        if ($null -ne $existing) {
+            if ($existing.Value -isnot [pscustomobject] -or
+                $existing.Value.PSObject.Properties['serverUrl'] -or
+                $existing.Value.PSObject.Properties['url']) {
+                throw "A different server already uses the name '$serverName' in $configPath"
+            }
+            foreach ($key in $serverConfig.Keys) {
+                $existing.Value | Add-Member -NotePropertyName $key -NotePropertyValue $serverConfig[$key] -Force
+            }
+        } else {
+            $config.mcpServers | Add-Member -NotePropertyName $serverName -NotePropertyValue $serverConfig
+        }
+    } else {
+        $config.mcpServers | Add-Member -NotePropertyName $serverName -NotePropertyValue $serverConfig
+    }
+    New-Item -ItemType Directory -Force -Path $configDir | Out-Null
+    $json = $config | ConvertTo-Json -Depth 100
+    [IO.File]::WriteAllText($configPath, $json + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+    Write-Host "Configured the Antigravity workspace in $configPath"
+}
+
 Write-Host 'Restart SketchUp and choose Extensions > SketchUp Extension MCP > Start Server.'
-Write-Host 'Local MCP configuration for Claude Desktop or Antigravity (merge into your existing mcpServers):'
-@{ mcpServers = @{ 'sketchup-extension' = @{ command = $uv; args = $command } } } |
+Write-Host 'Local MCP configuration for desktop apps:'
+@{ mcpServers = @{ $serverName = $serverConfig } } |
     ConvertTo-Json -Depth 6
