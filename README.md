@@ -1,5 +1,62 @@
 # SketchUp Extension MCP
 
+## Cài đặt và dùng với ChatGPT trên Windows
+
+### 1. Tải và giải nén tiện ích
+
+1. Mở [trang tải bản mới nhất](https://github.com/Son-The-SUN/SketchupExtension-addin-MCP/releases/latest). Cuộn xuống mục **Assets** ở cuối trang, rồi bấm **Source code (zip)** để tải. Nếu có tệp `SketchupExtension-addin-MCP-vX.Y.Z.zip`, bạn cũng có thể tải gói đó để có sẵn hai tệp RBZ trong `dist/`.
+
+   ![Mục Releases trên trang GitHub của tiện ích](images/Screenshot%202026-12-13%20192925.png)
+
+   ![Mục Assets với lựa chọn Source code (zip)](images/Screenshot%202026-12-13%20193023.png)
+
+2. Trong File Explorer, bấm chuột phải vào tệp ZIP rồi chọn **Extract All…**. Sau khi giải nén, mở đến thư mục chứa trực tiếp `README.md`, `install.bat` và thư mục `mcp-extension`. Dùng thư mục này khi cài đặt và khi chọn dự án trong ChatGPT.
+
+   ![Lệnh Extract All trong File Explorer](images/Screenshot%202026-12-13%20193103.png)
+
+### 2. Cài cầu nối MCP trong SketchUp
+
+1. Mở PowerShell tại thư mục đã giải nén và chạy `.\install.bat`. Trình cài đặt tự cài `uv` qua WinGet nếu cần, chuẩn bị môi trường Python, cài cầu nối cho các phiên bản SketchUp được phát hiện và tạo cấu hình MCP cho dự án Codex. Nếu chỉ muốn cài cho SketchUp 2026, chạy `.\install.bat 2026`.
+2. Mở SketchUp. Nếu SketchUp đang mở, lưu công việc rồi mở lại để nạp tiện ích. Cầu nối mặc định tự chạy trên máy; nếu SketchUp yêu cầu, bật **SketchUp Extension MCP** trong **Extension Manager**.
+
+Nếu máy thiếu WinGet, hãy cài `uv` thủ công rồi chạy lại `.\install.bat`. [Hướng dẫn cài uv trên Windows](https://docs.astral.sh/uv/getting-started/installation/)
+
+### 3. Mở thư mục dự án trong ChatGPT Desktop
+
+Cài ứng dụng ChatGPT Desktop trên cùng máy Windows đang chạy SketchUp, rồi đăng nhập. [Tải ChatGPT Desktop](https://chatgpt.com/download/)
+
+Các ảnh dưới đây minh họa cách mở thư mục trong **Work**. Nếu thấy tab **Work**, chọn **Choose project**, rồi chọn thư mục chứa `install.bat` và bấm **Select Folder**. Đặt tên dự án, kiểm tra mục **Source folders** hiển thị **This computer**, rồi chọn **Create project**. Bước này giúp ChatGPT đọc và chỉnh sửa các tệp của tiện ích. Bạn cũng có thể mở thư mục đó trực tiếp trong **Codex** để tiếp tục bước 4. [Hướng dẫn ChatGPT Work](https://learn.chatgpt.com/docs/get-started-with-work)
+
+![Nút Choose project trong ChatGPT Work](images/Screenshot%202026-12-13%20193154.png)
+
+![Hộp thoại chọn thư mục đã giải nén](images/Screenshot%202026-12-13%20193232.png)
+
+![Hộp thoại Create project với thư mục nguồn trên máy tính](images/Screenshot%202026-12-13%20193331.png)
+
+### 4. Kết nối Codex với SketchUp
+
+Chọn **Codex** trong ChatGPT Desktop, mở thư mục chứa `install.bat` và chọn **Work in → This computer**. Nếu Codex hỏi có tin cậy dự án này hay không, hãy xác nhận để nạp cấu hình dự án. Nếu Codex đã mở thư mục trước khi cài, khởi động lại ứng dụng. Gõ `/mcp` để kiểm tra máy chủ `sketchup-extension`. [Chọn môi trường chạy Codex](https://learn.chatgpt.com/docs/environments/modes)
+
+Nếu dự án đã có cấu hình Codex riêng và `/mcp` chưa thấy máy chủ, dùng phần JSON do trình cài đặt in ra để thêm máy chủ `sketchup-extension` trong **Settings → MCP servers → Add server**. Chọn **STDIO**, nhập giá trị `command` và từng đối số trong `args`, rồi lưu và chọn **Restart**. [Cấu hình MCP trong ChatGPT Desktop](https://learn.chatgpt.com/docs/extend/mcp)
+
+### 5. Kiểm tra kết nối và tạo khối mẫu
+
+Trong SketchUp, mở một mô hình trống để thử. Gửi yêu cầu sau trong phiên Codex cục bộ.
+
+> Hãy dùng `sketchup-extension` để gọi `get_model_info` và báo tên mô hình SketchUp đang mở. Nếu kết nối thành công, hãy tạo một khối hộp 1.000 × 1.000 × 1.000 mm trong mô hình thử, rồi kiểm tra kích thước của khối. Giữ mô hình ở trạng thái chưa lưu.
+
+![Ví dụ yêu cầu ChatGPT kết nối với SketchUp và tạo một khối hộp để thử](images/Screenshot%202026-12-13%20193549.png)
+
+Nếu `/mcp` hiển thị máy chủ nhưng `get_model_info` báo lỗi, hãy kiểm tra SketchUp đang mở và đã chọn **Start Server**. Cầu nối dùng địa chỉ nội bộ `127.0.0.1:9877`. Hãy giữ kết nối trên cùng máy.
+
+### Có cần ChatGPT Plus hoặc Pro không?
+
+**Không cần Plus hoặc Pro để dùng cầu nối qua Codex cục bộ.** OpenAI cung cấp Codex cho cả tài khoản **Free** và **Go**, với hạn mức tùy gói. Nếu tài khoản hoặc không gian làm việc của bạn chưa có tab **Work** như trong ảnh, hãy vào **Codex** và mở thư mục dự án trực tiếp. [Các gói ChatGPT hỗ trợ Codex](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) · [Phạm vi sử dụng Work và Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex)
+
+Nếu chỉ dùng các lệnh có sẵn trong tiện ích độc lập `my_sketchup_tools.rbz`, bạn có thể cài trực tiếp trong SketchUp qua **Extension Manager → Install Extension** mà không cần tài khoản ChatGPT.
+
+## Cấu trúc bộ công cụ
+
 Mô tả cho Claude, Codex hoặc Antigravity những công cụ SketchUp bạn muốn tạo. Trợ lý AI sẽ chỉnh sửa mã Ruby của tiện ích trong kho mã này và dùng MCP để kiểm tra mô hình đang mở trong khi bạn thử nghiệm.
 
 | Thư mục | Mục đích |
@@ -13,23 +70,11 @@ Trợ lý AI  <-- MCP qua stdio -->  Cầu nối Python  <-- 127.0.0.1:9877 --> 
                                                                    Tiện ích Ruby của bạn
 ```
 
-## Cài đặt trên Windows
+### Cài cầu nối từ tệp RBZ
 
-### Bắt đầu từ tệp ZIP
+Chạy `uv sync --locked --project mcp-extension`, sau đó chạy `uv run --locked --project mcp-extension python scripts/build_rbz.py bridge` và cài tệp `dist/sketchup_extension_mcp.rbz` qua **Extension Manager → Install Extension**.
 
-1. Tải tệp `SketchupExtension-addin-MCP-vX.Y.Z.zip` trong mục **Assets** của bản phát hành, rồi giải nén. Bản ZIP có mã nguồn để chỉnh sửa và hai tệp RBZ dựng sẵn trong `dist/`. Bạn có thể dùng tệp **Code → Download ZIP** của GitHub nếu chỉ cần mã nguồn.
-2. Mở thư mục giải nén chứa `README.md` và `install.bat` trong ứng dụng desktop theo hướng dẫn bên dưới. Bạn có thể bắt đầu chỉnh sửa tiện ích từ thư mục này ngay. Để kiểm thử trong SketchUp đang chạy, cài và khởi động cầu nối theo các bước tiếp theo.
-
-### Cài cầu nối MCP
-
-1. Cài [uv](https://docs.astral.sh/uv/getting-started/installation/), rồi mở một cửa sổ dòng lệnh mới tại thư mục gốc của kho mã. uv sẽ thiết lập môi trường Python.
-2. Chạy `.\install.bat` để cài cho các phiên bản SketchUp được phát hiện, hoặc chạy `.\install.bat 2026` để chỉ cài cho phiên bản 2026. Trình cài đặt sao chép cầu nối vào thư mục Plugins của SketchUp trong hồ sơ người dùng Windows và in cấu hình MCP cục bộ.
-3. Khởi động lại SketchUp. Nếu được nhắc, hãy bật **SketchUp Extension MCP** trong **Extension Manager**. Sau đó chọn **Extensions → SketchUp Extension MCP → Start Server**.
-4. Kết nối công cụ AI theo hướng dẫn bên dưới. Yêu cầu trợ lý gọi `get_model_info` và cho biết tên mô hình đang mở.
-
-Bạn cũng có thể cài cầu nối từ **Extension Manager**. Chạy `uv sync --locked --project mcp-extension`, sau đó chạy `uv run --locked --project mcp-extension python scripts/build_rbz.py bridge` và cài tệp `dist/sketchup_extension_mcp.rbz`.
-
-## Kết nối công cụ AI
+## Kết nối Claude và Antigravity
 
 ### Ứng dụng desktop
 
@@ -42,16 +87,6 @@ Chạy `.\install.bat` trong PowerShell và giữ lại phần JSON mà trình c
 3. Thoát hẳn Claude Desktop rồi mở lại. Trong cuộc trò chuyện, mở **+ → Connectors** để kiểm tra các công cụ của máy chủ.
 
 [Hướng dẫn kết nối MCP cục bộ cho Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers)
-
-#### ChatGPT Desktop
-
-Trong **ChatGPT → Work**, mở thư mục giải nén làm thư mục làm việc cục bộ. Bạn có thể bắt đầu bằng yêu cầu «Đọc `README.md` và `AGENTS.md`, rồi thêm công cụ tôi mô tả vào `user-extension/`». Việc chọn thư mục cấp quyền làm việc với tệp. Khả năng dùng MCP cục bộ trong phiên Work phụ thuộc vào chế độ chạy và cấu hình không gian làm việc. Để kết nối trực tiếp với mô hình SketchUp theo cấu hình của bộ công cụ này, dùng phiên **Codex** cục bộ như sau. [Hướng dẫn ChatGPT Work](https://learn.chatgpt.com/docs/get-started-with-work)
-
-1. Chọn **Codex** trong menu chuyển chế độ. Mở **Settings → MCP servers → Add server**.
-2. Đặt tên máy chủ là `sketchup-extension` và chọn **STDIO**. Dùng giá trị `command` từ JSON của trình cài đặt làm đường dẫn đến `uv.exe`. Nhập các đối số theo đúng thứ tự `run`, `--locked`, `--project`, đường dẫn tuyệt đối đến thư mục `mcp-extension`, rồi `sketchup-mcp2`. Giữ đường dẫn thư mục thành một đối số nếu có khoảng trắng.
-3. Lưu rồi chọn **Restart**. Mở thư mục kho mã này trong một phiên Codex với **Work in → This computer**. Gõ `/mcp` trong ô nhập để kiểm tra kết nối.
-
-[Hướng dẫn cấu hình MCP trong ChatGPT Desktop](https://learn.chatgpt.com/docs/extend/mcp) · [Chọn môi trường chạy Codex](https://learn.chatgpt.com/docs/environments/modes)
 
 #### Antigravity Desktop
 
@@ -115,4 +150,4 @@ Khi workflow đã có trên nhánh mặc định, mở **Actions → Build relea
 uv run --locked --project mcp-extension python scripts/build_release.py v0.1.0
 ```
 
-Tệp ZIP gồm mã nguồn, hướng dẫn, trình cài đặt và cả hai tệp RBZ. Máy người dùng vẫn dùng uv để cài môi trường Python cho cầu nối.
+Tệp ZIP gồm mã nguồn, hướng dẫn, trình cài đặt và cả hai tệp RBZ. Trình cài đặt dùng `uv` để chuẩn bị môi trường Python cho cầu nối.

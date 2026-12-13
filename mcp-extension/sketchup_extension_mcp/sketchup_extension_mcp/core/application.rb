@@ -26,7 +26,7 @@ module SketchUpExtensionMCP
         @running_config
       end
 
-      def self.start
+      def self.start(show_error: true)
         return if @running
         begin
           @server = server_class.new
@@ -41,8 +41,10 @@ module SketchUpExtensionMCP
           Logger.log_tool("application", "started", "host=#{Config.host} port=#{Config.port}")
         rescue StandardError => e
           Logger.log_error("application.start", e)
-          ::UI.messagebox("SketchUp Extension MCP failed to start:\n\n#{e.message}\n\n" \
-                          "Check Plugins → SketchUp Extension MCP → Show Log for details.")
+          if show_error
+            ::UI.messagebox("SketchUp Extension MCP failed to start:\n\n#{e.message}\n\n" \
+                            "Check Plugins → SketchUp Extension MCP → Show Log for details.")
+          end
           begin
             @server&.stop
           rescue StandardError => stop_err

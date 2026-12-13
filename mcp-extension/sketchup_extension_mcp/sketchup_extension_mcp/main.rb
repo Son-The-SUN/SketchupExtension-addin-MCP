@@ -68,5 +68,11 @@ module SketchUpExtensionMCP
   unless file_loaded?(__FILE__)
     install_menu
     file_loaded(__FILE__)
+
+    config = Core::Config
+    if File.file?(File.join(PLUGIN_ROOT, 'start-on-launch')) &&
+       config.host == '127.0.0.1' && !config.eval_enabled?
+      ::UI.start_timer(0, false) { Core::Application.start(show_error: false) }
+    end
   end
 end

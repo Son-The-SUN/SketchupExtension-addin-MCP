@@ -1,3 +1,4 @@
 /dist/
 /.agents/mcp_config.json
+/.codex/config.toml
 __pycache__/
